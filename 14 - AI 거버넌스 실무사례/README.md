@@ -4,8 +4,7 @@
 
 
 ## ★ 강의 교안
-<small>https://yangguibee.github.io/AIG2/14%20-%20AI%20%EA%B1%B0%EB%B2%84%EB%84%8C%EC%8A%A4%20%EC%8B%A4%EB%AC%B4%EC%82%AC%EB%A1%80/(AIG20262_14)_20261129.html</small>
 
 
 ## ★ 강의 교안(상세 자료)
-<small>https://yangguibee.github.io/AIG2/14%20-%20AI%20%EA%B1%B0%EB%B2%84%EB%84%8C%EC%8A%A4%20%EC%8B%A4%EB%AC%B4%EC%82%AC%EB%A1%80/(AIG20262_14)_20261129_detail.html</small>
+
