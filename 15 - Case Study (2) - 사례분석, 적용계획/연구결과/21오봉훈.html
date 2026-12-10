@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI/AX 플랫폼 통합 점검리스트 - 진행경과발표</title>
+<style>
+  :root{
+    --w:#ffffff; --g1:#f4f5f7; --g2:#d9dce1; --g3:#8a9099; --g4:#3a3f47; --k:#0e1013;
+    --c1:#f5a524;   /* 앰버 */
+    --c2:#14b8a6;   /* 틸 */
+    --c3:#ff6b5e;   /* 코랄 */
+    --font:"Pretendard","Noto Sans KR","맑은 고딕","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:var(--k);font-family:var(--font);overflow:hidden;color:var(--k)}
+
+  /* ===== 상단 툴바 ===== */
+  .toolbar{
+    position:fixed;top:0;left:0;right:0;height:48px;z-index:1000;
+    display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+    background:rgba(14,16,19,.92);backdrop-filter:blur(6px);color:var(--w);
+    border-bottom:1px solid #23272d;
+  }
+  .toolbar .brand{font-size:14px;font-weight:700;letter-spacing:.3px}
+  .toolbar .brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c1);margin-right:8px}
+  .tools{display:flex;gap:8px;align-items:center}
+  .btn{
+    border:1px solid #3a3f47;background:#181b20;color:var(--w);
+    padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;
+    transition:.15s;
+  }
+  .btn:hover{background:#23272d;border-color:var(--c1)}
+  .btn.on{background:var(--c1);color:var(--k);border-color:var(--c1);font-weight:700}
+  .counter{font-size:13px;color:var(--g2);min-width:64px;text-align:center}
+
+  /* ===== 스테이지 (1920x1080 스케일링) ===== */
+  .stage-wrap{position:fixed;top:48px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .stage{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none}
+  .slide{
+    position:absolute;inset:0;background:var(--w);
+    padding:90px 110px 80px;display:none;overflow:hidden;
+  }
+  .slide.active{display:block}
+
+  /* 공통 요소 */
+  .slide .topbar{position:absolute;top:0;left:0;right:0;height:14px;background:linear-gradient(90deg,var(--k) 0 60%,var(--c1) 60% 75%,var(--c2) 75% 90%,var(--c3) 90% 100%)}
+  .slide .foot{position:absolute;left:110px;right:110px;bottom:34px;display:flex;justify-content:space-between;font-size:20px;color:var(--g3);border-top:2px solid var(--g2);padding-top:14px}
+  .eyebrow{font-size:24px;font-weight:700;color:var(--c1);letter-spacing:3px;margin-bottom:14px}
+  h2{font-size:58px;font-weight:800;line-height:1.25;margin-bottom:36px;word-break:keep-all}
+  h2 em{font-style:normal;color:var(--c2)}
+  p,li{font-size:30px;line-height:1.6;word-break:keep-all;color:var(--g4)}
+  .muted{color:var(--g3)}
+
+  /* 표지 */
+  .cover{background:var(--k);color:var(--w);padding:0}
+  .cover .topbar{height:18px}
+  .cover .inner{position:absolute;left:130px;top:170px;right:130px}
+  .cover .tag{display:inline-block;border:2px solid var(--c1);color:var(--c1);padding:8px 22px;border-radius:40px;font-size:24px;font-weight:700;margin-bottom:46px}
+  .cover h1{font-size:64px;line-height:1.35;font-weight:800;margin-bottom:34px;word-break:keep-all}
+  .cover h1 span{color:var(--c1)}
+  .cover .en{font-size:26px;line-height:1.5;color:var(--g2);max-width:1500px;margin-bottom:60px}
+  .cover .meta{display:flex;gap:60px;font-size:28px;color:var(--g2)}
+  .cover .meta b{color:var(--w);display:block;font-size:34px;margin-top:6px}
+  .cover .deco{position:absolute;right:-120px;bottom:-160px;width:640px;height:640px;border-radius:50%;border:60px solid var(--c2);opacity:.35}
+  .cover .deco2{position:absolute;right:220px;bottom:-60px;width:260px;height:260px;border-radius:50%;background:var(--c3);opacity:.85}
+
+  /* 표 */
+  table.t{width:100%;border-collapse:collapse;font-size:30px}
+  table.t th{background:var(--k);color:var(--w);padding:20px 26px;text-align:left;font-weight:700;width:300px}
+  table.t td{padding:20px 26px;border-bottom:2px solid var(--g2);color:var(--g4);line-height:1.5}
+  table.t tr:nth-child(even) td{background:var(--g1)}
+  table.t td b{color:var(--c3)}
+
+  /* 카드 */
+  .cards{display:grid;gap:30px}
+  .c3{grid-template-columns:repeat(3,1fr)}
+  .c4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--g1);border-radius:18px;padding:36px 34px;border-top:8px solid var(--k)}
+  .card.a{border-top-color:var(--c1)} .card.b{border-top-color:var(--c2)} .card.c{border-top-color:var(--c3)}
+  .card h3{font-size:36px;margin-bottom:14px}
+  .card p{font-size:26px;line-height:1.55}
+  .card .no{font-size:56px;font-weight:800;color:var(--g2);line-height:1;margin-bottom:10px}
+
+  /* 단계 흐름 */
+  .flow{display:flex;gap:0;margin-top:30px}
+  .step{flex:1;text-align:center;position:relative;padding:0 6px}
+  .step .dot{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;color:var(--w);background:var(--k)}
+  .step:nth-child(3n+1) .dot{background:var(--c1);color:var(--k)}
+  .step:nth-child(3n+2) .dot{background:var(--c2)}
+  .step:nth-child(3n) .dot{background:var(--c3)}
+  .step::after{content:"";position:absolute;top:48px;left:calc(50% + 56px);right:calc(-50% + 56px);height:4px;background:var(--g2)}
+  .step:last-child::after{display:none}
+  .step b{font-size:28px;display:block;margin-bottom:6px}
+  .step span{font-size:21px;color:var(--g3);line-height:1.4;display:block}
+
+  /* 매트릭스 */
+  table.m{width:100%;border-collapse:collapse;font-size:26px;margin-top:10px}
+  table.m th,table.m td{border:2px solid var(--g2);padding:16px 14px;text-align:center}
+  table.m thead th{background:var(--k);color:var(--w)}
+  table.m tbody th{background:var(--g1);text-align:left;width:260px}
+  .pill{display:inline-block;padding:4px 16px;border-radius:20px;font-size:22px;font-weight:700;color:var(--w)}
+  .pa{background:var(--c1);color:var(--k)} .pb{background:var(--c2)} .pc{background:var(--c3)}
+
+  /* 막대/프로그레스 */
+  .bar{height:30px;background:var(--g2);border-radius:20px;overflow:hidden;margin:10px 0 28px}
+  .bar i{display:block;height:100%;border-radius:20px}
+  .lbl{display:flex;justify-content:space-between;font-size:28px;font-weight:700}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:60px}
+  ul.chk{list-style:none}
+  ul.chk li{padding-left:56px;position:relative;margin-bottom:16px}
+  ul.chk li::before{content:"✓";position:absolute;left:0;top:2px;width:38px;height:38px;border-radius:50%;background:var(--c2);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center}
+  .quote{background:var(--k);color:var(--w);border-radius:20px;padding:44px 52px;font-size:34px;line-height:1.6;border-left:12px solid var(--c1)}
+  .quote small{display:block;margin-top:14px;font-size:22px;color:var(--g2)}
+
+  /* ===== 하단 내비 ===== */
+  .nav{
+    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:1000;
+    display:flex;gap:8px;align-items:center;background:rgba(14,16,19,.88);padding:8px 12px;border-radius:40px;border:1px solid #2a2e35
+  }
+  .nav .btn{padding:6px 14px;border-radius:30px}
+  .dots{display:flex;gap:6px;padding:0 8px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#4a4f57;cursor:pointer;transition:.2s}
+  .dots i.on{background:var(--c1);width:24px;border-radius:6px}
+
+  /* ===== 전체보기 ===== */
+  .overview{
+    position:fixed;inset:48px 0 0 0;background:rgba(14,16,19,.97);z-index:900;display:none;
+    overflow:auto;padding:30px;
+  }
+  .overview.show{display:block}
+  .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;max-width:1700px;margin:0 auto}
+  .thumb{position:relative;aspect-ratio:16/9;background:#fff;border-radius:8px;overflow:hidden;cursor:pointer;border:3px solid transparent;transition:.15s}
+  .thumb:hover{border-color:var(--c1);transform:translateY(-3px)}
+  .thumb.cur{border-color:var(--c2)}
+  .thumb .inner{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left;pointer-events:none}
+  .thumb .inner .slide{display:block}
+  .thumb .num{position:absolute;right:8px;bottom:8px;background:var(--k);color:#fff;font-size:12px;padding:2px 9px;border-radius:12px;z-index:2}
+
+  /* ===== 돋보기 ===== */
+  .lens{
+    position:fixed;width:340px;height:340px;border-radius:50%;z-index:950;pointer-events:none;display:none;
+    border:4px solid var(--c1);box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.6);overflow:hidden;background:#fff;
+  }
+  .lens.show{display:block}
+  .lens .zoom{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left;pointer-events:none}
+  .lens .zoom .slide{display:block}
+  .lens-info{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:1001;background:var(--c1);color:var(--k);padding:6px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none}
+  .lens-info.show{display:block}
+  body.lens-on .stage{cursor:none}
+
+  /* ===== 반응형 (툴바) ===== */
+  @media (max-width:760px){
+    .toolbar .brand{display:none}
+    .btn{padding:6px 9px;font-size:12px}
+    .lens{width:240px;height:240px}
+  }
+
+  /* ===== 출력 ===== */
+  @page{size:A4 landscape;margin:0}
+  @media print{
+    html,body{overflow:visible;background:#fff;width:auto;height:auto}
+    .toolbar,.nav,.overview,.lens,.lens-info{display:none!important}
+    .stage-wrap{position:static;display:block;overflow:visible}
+    .stage{transform:none!important;width:297mm;height:auto}
+    .slide{
+      display:block!important;position:relative;inset:auto;
+      width:1920px;height:1080px;zoom:.5512; /* 1920px → 약 297mm 환산 */
+      page-break-after:always;break-after:page;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 툴바 -->
+<div class="toolbar">
+  <div class="brand"><i></i>AI/AX 통합 점검리스트 · 진행경과발표</div>
+  <div class="tools">
+    <span class="counter" id="counter">1 / 10</span>
+    <button class="btn" id="btnGrid" title="전체보기 (G)">▦ 전체보기</button>
+    <button class="btn" id="btnLens" title="돋보기 (Z)">🔍 돋보기</button>
+    <button class="btn" id="btnFull" title="전체화면 (F)">⛶ 전체화면</button>
+    <button class="btn" id="btnPrint" title="출력 (P)">🖨 출력</button>
+  </div>
+</div>
+
+<!-- 스테이지 -->
+<div class="stage-wrap" id="wrap">
+  <div class="stage" id="stage">
+
+    <!-- 1. 표지 -->
+    <section class="slide cover active">
+      <div class="topbar"></div>
+      <div class="deco"></div><div class="deco2"></div>
+      <div class="inner">
+        <div class="tag">진행경과발표 · 2026.12.10</div>
+        <h1>상급종합 사립대학교병원의 <span>AI/AX 플랫폼</span> 및 통합 워크스페이스 구축을 위한 <span>단계별 실무 점검리스트</span> 개발</h1>
+        <div class="en">Development of a Stage-by-Stage Practical Checklist for Building an AI/AX Platform and Integrated Workspace in a Tertiary Private University Hospital — An Integrated Perspective on ISO/IEC/IEEE 12207:2026, ISO/IEC 27001, and ISO/IEC 42001</div>
+        <div class="meta">
+          <div>소속<b>정보통신대학원</b></div>
+          <div>발표자<b>오봉훈</b></div>
+          <div>투고 예정<b>대한의료정보학회 (2027 봄)</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 진행경과 요약 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">01 · OVERVIEW</div>
+      <h2>진행경과 <em>요약</em></h2>
+      <table class="t">
+        <tr><th>투고예정학회지</th><td>대한의료정보학회 (후보)</td></tr>
+        <tr><th>관련 학술지</th><td>Healthcare Informatics Research (SCIE/KCI), 대한의료정보학회지</td></tr>
+        <tr><th>투고시기</th><td><b>2027년 봄학회</b></td></tr>
+        <tr><th>선택사유</th><td>병원 AI/AX·통합 워크스페이스라는 도메인 적합성이 가장 높고, 실무 체크리스트·구축 사례형 논문 수용도가 높음</td></tr>
+        <tr><th>진행상황</th><td>자료정리 및 초안 작성 / 투고 시 5페이지 분량 (소논문 제출 시 첨부 포함 20페이지 이내 계획)</td></tr>
+      </table>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>2 / 10</span></div>
+    </section>
+
+    <!-- 3. 연구 배경 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">02 · BACKGROUND</div>
+      <h2>연구 배경: <em>세 표준</em>이 동시에 요구되는 현장</h2>
+      <div class="cards c3">
+        <div class="card a"><div class="no">01</div><h3>ISO/IEC/IEEE 12207:2026</h3><p>소프트웨어 생명주기 프로세스. 계획부터 폐기까지 전 단계 관리 기준을 제공합니다.</p></div>
+        <div class="card b"><div class="no">02</div><h3>ISO/IEC 27001</h3><p>정보보호경영시스템. 환자정보 등 민감 의료데이터의 보안 통제 요구사항을 규정합니다.</p></div>
+        <div class="card c"><div class="no">03</div><h3>ISO/IEC 42001</h3><p>AI 경영시스템. AI의 책임성·투명성·위험관리 등 AI 거버넌스 요건을 다룹니다.</p></div>
+      </div>
+      <p style="margin-top:44px">상급종합 사립대학교병원은 <b>진료·연구·교육</b>을 함께 수행하며, AI 활용 확대로 AI/AX 플랫폼 및 통합 워크스페이스 구축 수요가 빠르게 증가하고 있습니다.</p>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>3 / 10</span></div>
+    </section>
+
+    <!-- 4. 문제 정의 / 목적 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">03 · PROBLEM &amp; OBJECTIVE</div>
+      <h2>문제 정의와 <em>연구 목적</em></h2>
+      <div class="two">
+        <div>
+          <h3 style="font-size:38px;margin-bottom:20px;color:var(--c3)">현장의 문제</h3>
+          <ul class="chk">
+            <li>세 표준이 부서별로 개별 적용됨</li>
+            <li>요구사항의 <b>중복</b> 발생</li>
+            <li>요구사항의 <b>누락</b> 발생</li>
+            <li>표준 간 <b>추적성 단절</b> 반복</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-size:38px;margin-bottom:20px;color:var(--c2)">연구 목적</h3>
+          <div class="quote">세 표준을 통합한 <b style="color:var(--c1)">단계별 실무 점검리스트</b>를 개발하여, 병원이 자체적으로 활용할 수 있는 <b style="color:var(--c1)">자체점검 도구</b>를 제공한다.<small>※ 초록 및 서론 기준</small></div>
+        </div>
+      </div>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>4 / 10</span></div>
+    </section>
+
+    <!-- 5. 연구 방법 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">04 · METHODS</div>
+      <h2>연구 방법: <em>2단계</em> 접근</h2>
+      <div class="cards" style="grid-template-columns:1fr 1fr">
+        <div class="card a">
+          <h3>① 표준 조항 추출 및 교차 매핑</h3>
+          <p>세 표준에서 요구사항 조항을 추출하고 8개 생명주기 단계에 교차 매핑합니다. 각 항목에 근거 조항을 병기하여 <b>추적성</b>을 확보하고 초기 초안 [N]개를 도출합니다.</p>
+        </div>
+        <div class="card b">
+          <h3>② 수정 델파이 및 내용타당도 평가</h3>
+          <p>의료정보·정보보호·AI 거버넌스 전문가 [n]명 대상 <b>2회 수정 델파이</b>. 4점 Likert 척도로 평가하여 CVI를 산출합니다.</p>
+        </div>
+      </div>
+      <div style="margin-top:44px" class="quote">CVI <b style="color:var(--c1)">0.80 미만</b> 항목은 수정 또는 삭제 → 합의된 항목만 최종 점검리스트에 반영<small>3점 이상 응답 전문가 비율로 항목별 CVI 산출</small></div>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>5 / 10</span></div>
+    </section>
+
+    <!-- 6. 8단계 생명주기 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">05 · LIFECYCLE</div>
+      <h2>점검리스트 구조: <em>8개 생명주기 단계</em></h2>
+      <div class="flow">
+        <div class="step"><div class="dot">1</div><b>계획</b><span>Planning</span></div>
+        <div class="step"><div class="dot">2</div><b>분석</b><span>Analysis</span></div>
+        <div class="step"><div class="dot">3</div><b>설계</b><span>Design</span></div>
+        <div class="step"><div class="dot">4</div><b>구현</b><span>Implement</span></div>
+        <div class="step"><div class="dot">5</div><b>시험</b><span>Test</span></div>
+        <div class="step"><div class="dot">6</div><b>전환</b><span>Transition</span></div>
+        <div class="step"><div class="dot">7</div><b>운영·유지보수</b><span>Operation</span></div>
+        <div class="step"><div class="dot">8</div><b>폐기</b><span>Retirement</span></div>
+      </div>
+      <p style="margin-top:70px">각 단계마다 <b>12207 · 27001 · 42001</b> 조항을 교차 매핑하여, 하나의 점검 경로에서 세 표준의 요구사항을 함께 확인합니다.</p>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>6 / 10</span></div>
+    </section>
+
+    <!-- 7. 교차 매핑 매트릭스 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">06 · CROSS MAPPING</div>
+      <h2>표준 × 단계 <em>교차 매핑</em> 개념도</h2>
+      <table class="m">
+        <thead><tr><th>구분</th><th>계획</th><th>분석</th><th>설계</th><th>구현</th><th>시험</th><th>전환</th><th>운영</th><th>폐기</th></tr></thead>
+        <tbody>
+          <tr><th>12207 생명주기</th><td><span class="pill pa">●</span></td><td><span class="pill pa">●</span></td><td><span class="pill pa">●</span></td><td><span class="pill pa">●</span></td><td><span class="pill pa">●</span></td><td><span class="pill pa">●</span></td><td><span class="pill pa">●</span></td><td><span class="pill pa">●</span></td></tr>
+          <tr><th>27001 정보보호</th><td><span class="pill pb">●</span></td><td><span class="pill pb">●</span></td><td><span class="pill pb">●</span></td><td><span class="pill pb">●</span></td><td><span class="pill pb">●</span></td><td><span class="pill pb">●</span></td><td><span class="pill pb">●</span></td><td><span class="pill pb">●</span></td></tr>
+          <tr><th>42001 AI 경영</th><td><span class="pill pc">●</span></td><td><span class="pill pc">●</span></td><td><span class="pill pc">●</span></td><td><span class="pill pc">●</span></td><td><span class="pill pc">●</span></td><td><span class="pill pc">●</span></td><td><span class="pill pc">●</span></td><td><span class="pill pc">●</span></td></tr>
+          <tr><th>통합 점검항목</th><td>[a]</td><td>[b]</td><td>[c]</td><td>[d]</td><td>[e]</td><td>[f]</td><td>[g]</td><td>[h]</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:26px;font-size:24px">※ 항목 수 [a]~[h]는 델파이 완료 후 확정 예정이며, 표준 간 중복 항목은 통합합니다.</p>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>7 / 10</span></div>
+    </section>
+
+    <!-- 8. 병원 특화 항목 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">07 · HOSPITAL-SPECIFIC</div>
+      <h2>상급종합병원 <em>특화 항목</em></h2>
+      <div class="cards c4">
+        <div class="card a"><div class="no">A</div><h3>의료데이터 거버넌스</h3><p>데이터 소유·품질·접근 통제 체계</p></div>
+        <div class="card b"><div class="no">B</div><h3>EMR 연계</h3><p>전자의무기록 연동 및 무결성 확보</p></div>
+        <div class="card c"><div class="no">C</div><h3>환자정보 비식별화</h3><p>개인정보 보호와 연구 활용의 균형</p></div>
+        <div class="card"><div class="no">D</div><h3>SaMD 규제 연계</h3><p>의료기기·AI 의료기기 인허가 대응</p></div>
+      </div>
+      <p style="margin-top:46px">세 표준에 공통으로 없는 <b>의료 도메인 고유 요구사항</b>을 별도 항목으로 추가하여 실무 적용성을 높입니다.</p>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>8 / 10</span></div>
+    </section>
+
+    <!-- 9. 진행 현황 및 일정 -->
+    <section class="slide">
+      <div class="topbar"></div>
+      <div class="eyebrow">08 · PROGRESS</div>
+      <h2>진행 현황 및 <em>향후 일정</em></h2>
+      <div class="two">
+        <div>
+          <div class="lbl"><span>자료 정리</span><span>진행</span></div>
+          <div class="bar"><i style="width:80%;background:var(--c1)"></i></div>
+          <div class="lbl"><span>논문 초안 작성</span><span>진행</span></div>
+          <div class="bar"><i style="width:55%;background:var(--c2)"></i></div>
+          <div class="lbl"><span>델파이 조사</span><span>예정</span></div>
+          <div class="bar"><i style="width:10%;background:var(--c3)"></i></div>
+          <div class="lbl"><span>투고 준비 (2027 봄)</span><span>예정</span></div>
+          <div class="bar"><i style="width:5%;background:var(--g4)"></i></div>
+          <p class="muted" style="font-size:22px">※ 진행률은 개념 표시용 예시이며 실제 수치로 교체하세요.</p>
+        </div>
+        <div>
+          <ul class="chk">
+            <li>자료 정리 및 초안 작성 중</li>
+            <li>투고 시 전체 5페이지 분량</li>
+            <li>소논문 제출 시 첨부 포함 20페이지 이내</li>
+            <li>2027년 봄학회 투고 목표</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot"><span>AI/AX 통합 점검리스트</span><span>9 / 10</span></div>
+    </section>
+
+    <!-- 10. 기대효과 및 결론 -->
+    <section class="slide cover">
+      <div class="topbar"></div>
+      <div class="deco"></div><div class="deco2"></div>
+      <div class="inner" style="top:150px">
+        <div class="tag">09 · CONCLUSION</div>
+        <h1>기대효과 및 <span>결론</span></h1>
+        <ul class="chk" style="max-width:1400px">
+          <li style="color:var(--w);font-size:34px">세 표준의 요구사항을 <b style="color:var(--c1)">단일한 추적 경로</b>로 제시</li>
+          <li style="color:var(--w);font-size:34px">병원 AI/AX 구축 시 <b style="color:var(--c1)">중복 점검 감소</b> 및 표준 간 정합성 확보</li>
+          <li style="color:var(--w);font-size:34px">병원이 직접 활용 가능한 <b style="color:var(--c1)">자체점검 도구</b> 제공</li>
+          <li style="color:var(--w);font-size:34px">표준 판본 개정에 따른 <b style="color:var(--c1)">지속적 갱신</b> 필요</li>
+        </ul>
+        <div class="meta" style="margin-top:50px"><div>감사합니다<b>Q &amp; A</b></div></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- 하단 내비 -->
+<div class="nav">
+  <button class="btn" id="prev">◀</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="next">▶</button>
+</div>
+
+<!-- 전체보기 -->
+<div class="overview" id="overview"><div class="ov-grid" id="ovGrid"></div></div>
+
+<!-- 돋보기 -->
+<div class="lens" id="lens"><div class="zoom" id="zoom"></div></div>
+<div class="lens-info" id="lensInfo">돋보기 ON · 마우스 휠로 배율 조절 · Z 또는 Esc로 종료</div>
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...stage.querySelectorAll('.slide')];
+  const total=slides.length;
+  let cur=0, scale=1, lensOn=false, zoomLevel=2.5;
+
+  const counter=document.getElementById('counter');
+  const dots=document.getElementById('dots');
+  const overview=document.getElementById('overview');
+  const ovGrid=document.getElementById('ovGrid');
+  const lens=document.getElementById('lens');
+  const zoomEl=document.getElementById('zoom');
+  const lensInfo=document.getElementById('lensInfo');
+  const btnLens=document.getElementById('btnLens');
+  const btnGrid=document.getElementById('btnGrid');
+
+  /* 스케일링: 1920x1080 → 화면 크기에 맞춤 */
+  function fit(){
+    const w=window.innerWidth, h=window.innerHeight-48-56;
+    scale=Math.min(w/1920,h/1080);
+    stage.style.transform='scale('+scale+')';
+    stage.style.marginTop='-4px';
+  }
+
+  /* 점 내비 */
+  slides.forEach((_,i)=>{
+    const d=document.createElement('i');
+    d.onclick=()=>go(i); dots.appendChild(d);
+  });
+
+  function go(n){
+    cur=Math.max(0,Math.min(total-1,n));
+    slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+    counter.textContent=(cur+1)+' / '+total;
+    [...ovGrid.children].forEach((t,i)=>t.classList.toggle('cur',i===cur));
+    if(lensOn) updateLensContent();
+  }
+
+  /* 전체보기 썸네일 생성 */
+  function buildOverview(){
+    ovGrid.innerHTML='';
+    slides.forEach((s,i)=>{
+      const t=document.createElement('div'); t.className='thumb';
+      const inner=document.createElement('div'); inner.className='inner';
+      inner.appendChild(s.cloneNode(true));
+      t.appendChild(inner);
+      const num=document.createElement('span'); num.className='num'; num.textContent=i+1;
+      t.appendChild(num);
+      t.onclick=()=>{toggleGrid(false);go(i)};
+      ovGrid.appendChild(t);
+      requestAnimationFrame(()=>{inner.style.transform='scale('+(t.clientWidth/1920)+')'});
+    });
+  }
+  function toggleGrid(force){
+    const show=force!==undefined?force:!overview.classList.contains('show');
+    if(show){ if(lensOn) toggleLens(false); buildOverview(); }
+    overview.classList.toggle('show',show);
+    btnGrid.classList.toggle('on',show);
+    if(show) [...ovGrid.children][cur]?.classList.add('cur');
+  }
+
+  /* 돋보기 */
+  function updateLensContent(){
+    zoomEl.innerHTML='';
+    zoomEl.appendChild(slides[cur].cloneNode(true));
+  }
+  function toggleLens(force){
+    lensOn=force!==undefined?force:!lensOn;
+    if(lensOn) toggleGrid(false);
+    lens.classList.toggle('show',lensOn);
+    lensInfo.classList.toggle('show',lensOn);
+    btnLens.classList.toggle('on',lensOn);
+    document.body.classList.toggle('lens-on',lensOn);
+    if(lensOn) updateLensContent();
+  }
+  document.addEventListener('mousemove',e=>{
+    if(!lensOn) return;
+    const r=stage.getBoundingClientRect();
+    const lw=lens.offsetWidth;
+    lens.style.left=(e.clientX-lw/2)+'px';
+    lens.style.top=(e.clientY-lw/2)+'px';
+    // 슬라이드 좌표 (1920 기준)
+    const sx=(e.clientX-r.left)/scale, sy=(e.clientY-r.top)/scale;
+    const k=zoomLevel*scale;
+    zoomEl.style.transform='scale('+k+')';
+    zoomEl.style.left=(lw/2 - sx*k)+'px';
+    zoomEl.style.top =(lw/2 - sy*k)+'px';
+  });
+  document.addEventListener('wheel',e=>{
+    if(!lensOn) return;
+    e.preventDefault();
+    zoomLevel=Math.max(1.5,Math.min(5,zoomLevel+(e.deltaY<0?0.25:-0.25)));
+    document.dispatchEvent(new MouseEvent('mousemove',{clientX:e.clientX,clientY:e.clientY}));
+  },{passive:false});
+
+  /* 전체화면 / 출력 */
+  function fullscreen(){
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  function doPrint(){ toggleLens(false); toggleGrid(false); window.print(); }
+
+  /* 이벤트 */
+  document.getElementById('prev').onclick=()=>go(cur-1);
+  document.getElementById('next').onclick=()=>go(cur+1);
+  btnGrid.onclick=()=>toggleGrid();
+  btnLens.onclick=()=>toggleLens();
+  document.getElementById('btnFull').onclick=fullscreen;
+  document.getElementById('btnPrint').onclick=doPrint;
+
+  document.addEventListener('keydown',e=>{
+    const k=e.key;
+    if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();go(cur+1)}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
+    else if(k==='Home')go(0);
+    else if(k==='End')go(total-1);
+    else if(k==='g'||k==='G')toggleGrid();
+    else if(k==='z'||k==='Z')toggleLens();
+    else if(k==='f'||k==='F')fullscreen();
+    else if(k==='p'||k==='P')doPrint();
+    else if(k==='Escape'){toggleLens(false);toggleGrid(false)}
+  });
+
+  /* 터치 스와이프 */
+  let tx=null;
+  stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(tx===null)return;
+    const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50) go(cur+(dx<0?1:-1));
+    tx=null;
+  });
+
+  window.addEventListener('resize',()=>{fit(); if(overview.classList.contains('show')) buildOverview();});
+  fit(); go(0);
+})();
+</script>
+</body>
+</html>
